@@ -1,0 +1,30 @@
+name: SCA - Trivy Security Gate
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Trivy Security Gate
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/project:ro" \
+            aquasec/trivy:0.77.0 fs \
+            --scanners vuln \
+            --severity CRITICAL \
+            --exit-code 1 \
+            /project
